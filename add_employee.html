@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Add Employee</title>
+ <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+ <div class="container mt-5">
+ <h1 class="mb-4">Add New Employee</h1>
+ <div class="card">
+ <div class="card-header">Employee Details</div>
+ <div class="card-body">
+ <form method="POST" action="/add_employee">
+ <div class="row">
+ <div class="col-md-6 mb-3">
+ <label class="form-label">Name</label>
+ <input type="text" name="name" class="form-control" required>
+ </div>
+ <div class="col-md-6 mb-3">
+ <label class="form-label">Employee ID</label>
+ <input type="text" name="employee_id" class="form-control" required>
+ </div>
+ </div>
+ <div class="row">
+ <div class="col-md-6 mb-3">
+ <label class="form-label">Department</label>
+ <input type="text" name="department" class="form-control">
+ </div>
+ <div class="col-md-6 mb-3">
+ <label class="form-label">Position</label>
+ <input type="text" name="position" class="form-control">
+ </div>
+ </div>
+ <div class="d-grid gap-2">
+ <button type="submit" class="btn btn-primary">Add Employee</button>
+ <a href="/" class="btn btn-secondary">Back to Dashboard</a>
+ </div>
+ </form>
+ </div>
+ </div>
+ </div>
+</body>
+</html>

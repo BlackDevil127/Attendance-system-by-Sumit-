@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Attendance System</title>
+ <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+ <div class="container mt-5">
+ <h1 class="mb-4">Attendance System</h1>
+ 
+ <!-- Today's Attendance -->
+ <div class="row mb-4">
+ <div class="col-12">
+ <div class="card">
+ <div class="card-header">Today's Attendance - {{ todays_date.strftime('%d-%m-%Y') if todays_date else date.today().strftime('%d-%m-%Y') }}</div>
+ <div class="card-body">
+ <table class="table table-bordered">
+ <thead>
+ <tr>
+ <th>Employee Name</th>
+ <th>Employee ID</th>
+ <th>Action</th>
+ <th>Status</th>
+ </tr>
+ </thead>
+ <tbody>
+ {% for record in todays_records %}
+ <tr>
+ <td>{{ record.employee.name }}</td>
+ <td>{{ record.employee.employee_id }}</td>
+ <td>
+ <form method="POST" action="/attendance">
+ <input type="hidden" name="employee_id" value="{{ record.employee_id }}">
+ <input type="hidden" name="action" value="check_out">
+ <input type="hidden" name="date" value="{{ todays_date.strftime('%Y-%m-%d') if todays_date else date.today().strftime('%Y-%m-%d') }}">
+ <button type="submit" class="btn btn-success btn-sm">Check Out</button>
+ </form>
+ {% if not record.in_time %}
+ <form method="POST" action="/attendance">
+ <input type="hidden" name="employee_id" value="{{ record.employee_id }}">
+ <input type="hidden" name="action" value="check_in">
+ <input type="hidden" name="date" value="{{ todays_date.strftime('%Y-%m-%d') if todays_date else date.today().strftime('%Y-%m-%d') }}">
+ <button type="submit" class="btn btn-primary btn-sm">Check In</button>
+ </form>
+ {% endif %}
+ </td>
+ <td>
+ {% if not record.in_time %}
+ <span class="badge bg-warning">Not Checked In</span>
+ {% elif not record.out_time %}
+ <span class="badge bg-success">In</span>
+ {% else %}
+ <span class="badge bg-info">{{ record.status }}</span>
+ {% endif %}
+ </td>
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+ </div>
+ </div>
+ </div>
+ 
+ <!-- All Employees Attendance -->
+ <div class="card">
+ <div class="card-header">Attendance Management</div>
+ <div class="card-body">
+ <form method="POST" action="/attendance">
+ <div class="row mb-3">
+ <div class="col-md-3">
+ <label class="form-label">Employee Name</label>
+ <select name="employee_id" class="form-select">
+ <option value="">Select Employee</option>
+ {% for emp in employees %}
+ <option value="{{ emp.id }}">{{ emp.name }} ({{ emp.employee_id }})</option>
+ {% endfor %}
+ </select>
+ </div>
+ <div class="col-md-2">
+ <label class="form-label">Date</label>
+ <input type="date" name="date" class="form-control" required>
+ </div>
+ <div class="col-md-2">
+ <label class="form-label">Action</label>
+ <select name="action" class="form-select">
+ <option value="check_in">Check In</option>
+ <option value="check_out">Check Out</option>
+ </select>
+ </div>
+ <div class="col-md-2">
+ <label class="form-label">&nbsp;</label>
+ <button type="submit" class="btn btn-primary w-100">Manage Attendance</button>
+ </div>
+ </div>
+ </form>
+ </div>
+ </div>
+ 
+ <!-- Recent Records -->
+ <div class="card mt-4">
+ <div class="card-header">Recent Attendance Records</div>
+ <div class="card-body">
+ <table class="table table-striped">
+ <thead>
+ <tr>
+ <th>Date</th>
+ <th>Employee</th>
+ <th>In Time</th>
+ <th>Out Time</th>
+ <th>Duration</th>
+ <th>Status</th>
+ </tr>
+ </thead>
+ <tbody>
+ {% for record in recent_records %}
+ <tr>
+ <td>{{ record.date.strftime('%d-%m-%Y') }}</td>
+ <td>{{ record.employee.name }}</td>
+ <td>{{ record.in_time.strftime('%H:%M') if record.in_time else '-' }}</td>
+ <td>{{ record.out_time.strftime('%H:%M') if record.out_time else '-' }}</td>
+ <td>{{ (record.in_time and record.out_time)|duration }}</td>
+ <td>{{ record.status }}</td>
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+ </div>
+ </div>
+ 
+ <!-- Success Messages -->
+ {% with messages = get_flashed_messages(with_categories=True) %}
+ {% if messages %}
+ {% for category, message in messages %}
+ <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+ {{ message }}
+ <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+ </div>
+ {% endfor %}
+ {% endif %}
+ {% endwith %}
+ </div>
+</body>
+</html>
